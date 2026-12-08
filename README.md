@@ -69,3 +69,4 @@ node screenshot.js [数据文件] [输出目录]    # 默认 wallpaper-data.json
 - 改动不在 `push` 白名单里的文件（比如本文件）不会触发部署，需要手动 `Run workflow`。
 - 截图流程失败时（图片加载超时、产出文件小于 100KB），任务会直接报错且**不会覆盖线上版本**，站点保持上一次成功的部署。
 - **仓库 60 天无提交时，GitHub 会自动禁用所有定时工作流**（`state: disabled_inactivity`，站点会静止在最后一次部署的壁纸上）。`keepalive.yml` 每周检查一次、距上次提交满 30 天就提交一个时间戳，避免再发生；手动救火用 `gh workflow enable "Update Bing Wallpaper"` 再 `gh workflow run`，**不要 rerun 失败的 run**（重跑会重复上传 `github-pages` artifact，`deploy-pages` 报 “Multiple artifacts”）。
+- **偶发的 `Deploy to GitHub Pages` 失败是上游时序问题**，不是配置错误：`deploy-pages` 在 artifact 刚上传完就查元数据，偶尔查到 `Found 0 artifact(s)`。工作流里已经内置一次重试（`continue-on-error` + 第二次 `deploy-pages`，最多两次尝试，两次都失败仍然让 run 变红），等它自己重试即可，不用手动 rerun。
